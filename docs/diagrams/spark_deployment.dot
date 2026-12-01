@@ -1,0 +1,21 @@
+digraph dep {
+  rankdir=TB; nodesep=0.5; ranksep=0.6;
+  graph [fontname="DejaVu Sans", pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f4f7f9", color="#5b6b77"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#5b6b77"];
+
+  subgraph cluster_host { label="Один физический компьютер (режим local-cluster[N, 2, 1024])"; style="rounded,dashed"; color="#8594a0";
+    drv [label="Driver (JVM, 2 ГБ)\nпланирование, SQL-оптимизатор,\nсбор результата (collect)", fillcolor="#fff4dc"];
+    mst [label="Standalone Master", fillcolor="#fff4dc"];
+    subgraph cluster_w { label="Воркеры: N = 1 или 2"; style="rounded"; color="#146b72";
+      w1 [label="Executor 1\n2 ядра, 1 ГБ", fillcolor="#dff0f0"];
+      w2 [label="Executor 2\n2 ядра, 1 ГБ\n(только в запуске N = 2)", fillcolor="#dff0f0", style="rounded,filled,dashed"];
+    }
+    fs [label="Локальная ФС: dkp.parquet\n12 входных партиций → 24 shuffle-партиции", shape=cylinder, fillcolor="#eeeeee"];
+  }
+  drv -> mst [label="регистрация"];
+  mst -> w1; mst -> w2;
+  fs -> w1 [label="чтение партиций"]; fs -> w2;
+  w1 -> w2 [label="shuffle\n(groupBy region, quarter, cad_quarter)", dir=both, style=dashed];
+  w1 -> drv [label="475 354 группы"]; w2 -> drv;
+}

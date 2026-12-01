@@ -1,10 +1,13 @@
+# исходные и промежуточные данные (скачиваются scripts/download.sh)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# служебное
 .venv/
 __pycache__/
-*.py[cod]
-.DS_Store
-data/
-*.parquet
-*.csv
+*.pyc
 spark-warehouse/
-artifacts/
-*.log
+metastore_db/
+derby.log
+.DS_Store

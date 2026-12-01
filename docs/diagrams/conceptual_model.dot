@@ -1,0 +1,25 @@
+digraph concept {
+  rankdir=TB; nodesep=0.5; ranksep=0.7;
+  graph [fontname="DejaVu Sans", pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#e8f1f8", color="#5b6b77"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#5b6b77"];
+
+  region  [label="Регион\n(код субъекта РФ: 47, 78 …)"];
+  cdist   [label="Кадастровый район\n(формат NN:NN)"];
+  cblock  [label="Кадастровый квартал\n(формат NN:NN:N…N)\nКЛЮЧ СОЕДИНЕНИЯ", fillcolor="#fff4dc"];
+  city    [label="Город / населённый пункт\n(текст, нормализуется)"];
+  deal    [label="Договор (сделка)\nДКП или ДДУ, цена, площадь,\nквартал регистрации", fillcolor="#dff0f0"];
+  house   [label="Многоквартирный дом\n(ГИС ЖКХ)\nгод постройки, износ, состояние", fillcolor="#dff0f0"];
+  cluster [label="Геокластер Циан\nмедиана цены предложений\n(12 месяцев)", fillcolor="#dff0f0"];
+  period  [label="Период\n(квартал регистрации / календарный год)", fillcolor="#f0e8f8"];
+
+  region -> cdist [label="1 : N"];
+  cdist  -> cblock [label="1 : N"];
+  deal   -> cblock [label="зарегистрирован в\nN : 1"];
+  house  -> cblock [label="расположен в\nN : 1"];
+  deal   -> city   [label="указан город\nN : 1 (текст)"];
+  deal   -> period [label="N : 1"];
+  cluster -> city  [label="относится к\nN : 1 (таблица соответствия\n16 городов)"];
+  cluster -> period [label="N : 1 (полный год)"];
+  city   -> region [label="N : 1"];
+}

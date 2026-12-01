@@ -1,0 +1,29 @@
+digraph uc {
+  rankdir=LR; nodesep=0.25; ranksep=1.0;
+  graph [fontname="DejaVu Sans", pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=11];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#5b6b77", arrowhead=none];
+
+  a1 [label="Исследователь\n(студент / аналитик)", shape=box, style="filled", fillcolor="#e8f1f8"];
+  a2 [label="Проверяющий\n(преподаватель)", shape=box, style="filled", fillcolor="#e8f1f8"];
+  a3 [label="Источники данных\n(HF, Yandex Cloud)", shape=box, style="filled,dashed", fillcolor="#eeeeee"];
+
+  subgraph cluster_sys { label="Система «Анализ цен сделок с жильём»"; style="rounded"; color="#146b72";
+    node [shape=ellipse, style=filled, fillcolor="#dff0f0"];
+    u0 [label="UC0. Загрузить и проверить\nисходные данные"];
+    u1 [label="UC1. Сравнить регионы\nи города"];
+    u2 [label="UC2. Оценить динамику\nна сопоставимых группах"];
+    u3 [label="UC3. Проверить качество\nи чувствительность к очистке"];
+    u4 [label="UC4. Связать цены\nс жилфондом"];
+    u5 [label="UC5. Сопоставить сделки\nи предложения"];
+    u6 [label="UC6. Воспроизвести\nи проверить результаты"];
+    u7 [label="UC7. Просмотреть результаты\n(HTML, графики)"];
+    u8 [label="UC8. Замерить\nмасштабирование"];
+  }
+  a1 -> u1; a1 -> u2; a1 -> u3; a1 -> u4; a1 -> u5; a1 -> u8; a1 -> u0;
+  a2 -> u6; a2 -> u7;
+  a3 -> u0;
+  edge [arrowhead=vee, style=dashed];
+  u1 -> u0 [label="«include»"]; u2 -> u0; u3 -> u0; u4 -> u0; u5 -> u0;
+  u6 -> u0 [label="«include»"];
+}

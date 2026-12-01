@@ -1,0 +1,19 @@
+{
+  "region": 78,
+  "earlier": "2025-01-01",
+  "recent": "2026-01-01",
+  "minimum_in_both_periods": 10,
+  "raw_n_earlier": 10168,
+  "raw_n_recent": 10788,
+  "raw_change_pct": 10.692,
+  "locality_area_cells": 48,
+  "cadastral_districts": 16,
+  "coverage_earlier_pct": 99.79,
+  "coverage_recent_pct": 99.78,
+  "district_share_shift_pct": 4.15,
+  "panel_change_pct": 11.508,
+  "district_bootstrap_95_pct": [
+    10.6128,
+    12.3701
+  ]
+}

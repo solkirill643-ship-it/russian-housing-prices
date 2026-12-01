@@ -1,0 +1,29 @@
+[
+  {
+    "region": 78,
+    "quarter": "2026-01-01",
+    "scenario": "medium",
+    "observations": 10152,
+    "p25_rub_m2": 157224.0,
+    "median_rub_m2": 196809.0,
+    "p75_rub_m2": 245665.0
+  },
+  {
+    "region": 78,
+    "quarter": "2026-01-01",
+    "scenario": "narrow",
+    "observations": 9266,
+    "p25_rub_m2": 160035.0,
+    "median_rub_m2": 196721.0,
+    "p75_rub_m2": 244051.0
+  },
+  {
+    "region": 78,
+    "quarter": "2026-01-01",
+    "scenario": "wide",
+    "observations": 10788,
+    "p25_rub_m2": 149351.0,
+    "median_rub_m2": 193407.0,
+    "p75_rub_m2": 243056.0
+  }
+]

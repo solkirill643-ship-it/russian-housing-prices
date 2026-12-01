@@ -1,8 +1,12 @@
+import sys
 import unittest
+from pathlib import Path
 
 from pyspark.sql import SparkSession
 
-from analyze import annual_cian, normalized_city
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "etl"))
+
+from analyze import annual_cian, normalized_city  # noqa: E402
 
 
 class SourceParsingRegressionTests(unittest.TestCase):

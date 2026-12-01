@@ -1,0 +1,47 @@
+digraph uml {
+  rankdir=TB; nodesep=0.4; ranksep=0.8;
+  graph [fontname="DejaVu Sans", pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=plain];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#5b6b77", arrowhead=vee];
+
+  Deal [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f1f8">
+   <tr><td bgcolor="#9fc3dc"><b>«CSV» Deal (исходная выгрузка)</b></td></tr>
+   <tr><td align="left">region_code : int<br align="left"/>period_start_date : date (текст)<br align="left"/>doc_type : string {ДКП, ДДУ, …}<br align="left"/>number : int  (договоров в строке)<br align="left"/>realestate_type_code : string<br align="left"/>purpose_code : string<br align="left"/>currency : string<br align="left"/>district, city : string<br align="left"/>quarter_cad_number : string<br align="left"/>area : double<br align="left"/>deal_price : double<br align="left"/></td></tr></table>>];
+
+  CleanDeal [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dff0f0">
+   <tr><td bgcolor="#8fcfcf"><b>«Parquet» CleanDeal</b></td></tr>
+   <tr><td align="left">region : int<br align="left"/>quarter : date<br align="left"/>contract : string<br align="left"/>district, city : string<br align="left"/>cad_quarter : string<br align="left"/>area : double<br align="left"/>price_per_m2 : double = deal_price / area<br align="left"/></td></tr>
+   <tr><td align="left"><i>24 файла, repartition(region, quarter, cad_quarter)</i></td></tr></table>>];
+
+  Building [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f1f8">
+   <tr><td bgcolor="#9fc3dc"><b>«CSV» Building (ГИС ЖКХ)</b></td></tr>
+   <tr><td align="left">gisgkh_guid : string  {id}<br align="left"/>region_name : string<br align="left"/>house_type : string<br align="left"/>condition : string<br align="left"/>cadastral_number : string<br align="left"/>building_year : int<br align="left"/>deterioration : double (0–100)<br align="left"/></td></tr></table>>];
+
+  BlockHousing [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dff0f0">
+   <tr><td bgcolor="#8fcfcf"><b>BlockHousing (агрегат)</b></td></tr>
+   <tr><td align="left">cad_quarter : string  {id}<br align="left"/>buildings : long<br align="left"/>buildings_with_condition : long<br align="left"/>emergency_buildings : long<br align="left"/>average_reported_deterioration : double<br align="left"/>median_building_year : int<br align="left"/></td></tr></table>>];
+
+  BlockPrice [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dff0f0">
+   <tr><td bgcolor="#8fcfcf"><b>BlockPrice (агрегат, n ≥ 10)</b></td></tr>
+   <tr><td align="left">region, cad_quarter  {id}<br align="left"/>observations : long<br align="left"/>p25_rub_m2, median_rub_m2, p75_rub_m2<br align="left"/></td></tr></table>>];
+
+  FocusBlock [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff4dc">
+   <tr><td bgcolor="#f0d68f"><b>«JSON» 07_focus_blocks</b></td></tr>
+   <tr><td align="left">BlockPrice + BlockHousing<br align="left"/>(регионы 47 и 78, соединение по cad_quarter)<br align="left"/></td></tr></table>>];
+
+  Cian [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e8f1f8">
+   <tr><td bgcolor="#9fc3dc"><b>«CSV» CianCluster</b></td></tr>
+   <tr><td align="left">city_name : string (англ.)<br align="left"/>category : string {flat sale, flat rent}<br align="left"/>months : string (список в одинарных кавычках)<br align="left"/>prices_50_meter : double (медиана кластера)<br align="left"/></td></tr></table>>];
+
+  CityCmp [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff4dc">
+   <tr><td bgcolor="#f0d68f"><b>«JSON» 18_city_source_comparison</b></td></tr>
+   <tr><td align="left">city_name, year  {id}<br align="left"/>offer_clusters, median_of_cluster_medians<br align="left"/>observations, p25/median/p75_rub_m2<br align="left"/>relative_difference_pct (n ≥ 30)<br align="left"/></td></tr></table>>];
+
+  Deal -> CleanDeal [label="фильтр: Помещения, Жилое,\nДКП, number = 1, рубли,\n10–400 м², 5–2000 тыс. ₽/м²"];
+  CleanDeal -> BlockPrice [label="group by cad_quarter"];
+  Building -> BlockHousing [label="dedup по gisgkh_guid,\ngroup by cad_quarter"];
+  BlockPrice -> FocusBlock [label="1 : 0..1"];
+  BlockHousing -> FocusBlock [label="1 : 0..1"];
+  CleanDeal -> CityCmp [label="город + год\n(group by)"];
+  Cian -> CityCmp [label="полный год (12 месяцев),\nmedian of cluster medians"];
+}

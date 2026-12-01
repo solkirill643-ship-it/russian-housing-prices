@@ -5,7 +5,7 @@ from pathlib import Path
 
 def main():
     parser = argparse.ArgumentParser(description="Check release totals and consistency between result tables")
-    parser.add_argument("--results", type=Path, default=Path(__file__).resolve().parent / "results")
+    parser.add_argument("--results", type=Path, default=Path(__file__).resolve().parents[2] / "results")
     args = parser.parse_args()
     load = lambda name: json.loads((args.results / f"{name}.json").read_text(encoding="utf-8"))
     quality = load("01_quality")

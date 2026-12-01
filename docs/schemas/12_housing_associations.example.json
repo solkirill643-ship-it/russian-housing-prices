@@ -1,0 +1,13 @@
+{
+  "region": 47,
+  "characteristic": "median_building_year",
+  "all_matched_blocks": 412,
+  "complete_blocks": 411,
+  "analyzed_blocks": 398,
+  "cadastral_districts": 24,
+  "within_district_rank_correlation": 0.4474,
+  "district_bootstrap_95": [
+    0.3033,
+    0.5512
+  ]
+}

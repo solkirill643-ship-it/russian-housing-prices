@@ -1,0 +1,13 @@
+{
+  "cad_quarter": "47:07:0722001",
+  "region": 47,
+  "observations": 3209,
+  "p25_rub_m2": 145299.0,
+  "median_rub_m2": 163900.0,
+  "p75_rub_m2": 182000.0,
+  "buildings": 254,
+  "buildings_with_condition": 254,
+  "emergency_buildings": 0,
+  "average_reported_deterioration": 6.6,
+  "median_building_year": 2018
+}

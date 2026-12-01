@@ -1,0 +1,13 @@
+{
+  "city_name": "Saint Petersburg",
+  "year": 2025,
+  "offer_clusters": 1554,
+  "median_of_cluster_medians": 198711.0,
+  "observations": 44907,
+  "p25_rub_m2": 138126.0,
+  "median_rub_m2": 180060.0,
+  "p75_rub_m2": 225532.0,
+  "city_ru": "Санкт-Петербург",
+  "source_region": 78,
+  "relative_difference_pct": 10.36
+}

@@ -1,0 +1,39 @@
+digraph arch {
+  rankdir=TB; compound=true; nodesep=0.4; ranksep=0.55;
+  graph [fontname="DejaVu Sans", fontsize=13, pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f4f7f9", color="#5b6b77"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#5b6b77"];
+
+  subgraph cluster_src { label="Внешние источники (статические файлы по HTTPS, API нет)"; style="rounded,dashed"; color="#8594a0";
+    rr   [label="Сделки Росреестра\n(сборка К. Мурашева, Hugging Face)\nCSV, 6 756 046 строк, 1,33 ГБ", fillcolor="#e8f1f8"];
+    gkh  [label="ГИС ЖКХ («Если быть точным»)\nYandex Object Storage\nCSV (sep=';'), 956 147 домов, 0,58 ГБ", fillcolor="#e8f1f8"];
+    cian [label="Циан, геокластеры\n(Hugging Face, cianml)\nCSV, 456 182 строки, 0,28 ГБ", fillcolor="#e8f1f8"];
+  }
+  dl [label="scripts/download.sh\nзафиксированная ревизия,\nпроверка длины и SHA-256", fillcolor="#fff4dc"];
+  raw [label="data/raw/*.csv\n2 193 044 463 байт", shape=cylinder, fillcolor="#eeeeee"];
+
+  subgraph cluster_spark { label="Apache Spark 4.0.1 (PySpark), local[6]"; style="rounded"; color="#146b72";
+    etl [label="src/etl/analyze.py\nчтение CSV, типизация, аудит,\nочистка, агрегаты, витрины 01–09, 17–19", fillcolor="#dff0f0"];
+    pq  [label="data/processed/dkp.parquet\n1 952 424 строки, 24 файла", shape=cylinder, fillcolor="#eeeeee"];
+    res [label="src/research/research.py\nсопоставимые группы,\nсвязь с жилфондом (11, 12, 16)", fillcolor="#dff0f0"];
+    bm  [label="src/benchmark/benchmark.py\nlocal-cluster[1|2, 2, 1024]\nзамер масштабирования (14)", fillcolor="#dff0f0"];
+  }
+  np_ [label="NumPy на драйвере\nблочный бутстрэп,\nранговые корреляции", fillcolor="#f0e8f8"];
+  mart [label="results/*.json\nJSON-витрины 01–20 и замеры времени", shape=cylinder, fillcolor="#eeeeee"];
+  rep [label="src/reporting/report.py\nMatplotlib: PNG + index.html", fillcolor="#f0e8f8"];
+  ver [label="src/reporting/verify.py\nконтроль сумм и согласованности", fillcolor="#f0e8f8"];
+  view [label="results/view/\nграфики и HTML-страница", shape=cylinder, fillcolor="#eeeeee"];
+  tst [label="tests/test_analysis.py\nрегрессионные проверки парсинга", fillcolor="#fde8e8"];
+
+  rr -> dl; gkh -> dl; cian -> dl;
+  dl -> raw [label="curl, retry"];
+  raw -> etl [label="CSV (multiLine,\nescape=\")"];
+  etl -> pq [label="ДКП, repartition(24)"];
+  etl -> mart [label="collect → JSON"];
+  pq -> res; mart -> res [label="07_focus_blocks"];
+  pq -> bm;
+  res -> np_ [dir=both]; res -> mart; bm -> mart;
+  mart -> rep -> view;
+  mart -> ver;
+  tst -> etl [style=dashed, label="normalized_city,\nannual_cian"];
+}
