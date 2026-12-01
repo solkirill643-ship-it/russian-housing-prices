@@ -1,0 +1,23 @@
+digraph a {
+  rankdir=TB; nodesep=0.5; ranksep=0.65;
+  graph [fontname="DejaVu Sans", pad=0.2, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=17, shape=box, style="rounded,filled", fillcolor="#e0eeee", color="#146b72", margin="0.2,0.12"];
+  edge  [fontname="DejaVu Sans", fontsize=14, color="#5b6b77"];
+  rr   [label="Сделки Росреестра\n6 756 046 строк", fillcolor="#e8f1f8"];
+  gkh  [label="ГИС ЖКХ\n956 147 домов", fillcolor="#e8f1f8"];
+  cian [label="Циан, геокластеры\n456 182 строки", fillcolor="#e8f1f8"];
+  dl   [label="download.sh\nSHA-256, зафиксированные ревизии", fillcolor="#fff4dc"];
+  raw  [label="data/raw/*.csv\n2,19 ГБ", shape=cylinder, fillcolor="#eeeeee"];
+  etl  [label="Spark: analyze.py\nочистка, аудит, витрины"];
+  pq   [label="dkp.parquet\n1 952 424 строки", shape=cylinder, fillcolor="#eeeeee"];
+  res  [label="Spark: research.py\nсопоставимые группы,\nсвязь с жилфондом"];
+  mart [label="results/*.json\nвитрины 01–20", shape=cylinder, fillcolor="#eeeeee"];
+  rep  [label="report.py\nграфики и HTML", fillcolor="#f0e8f8"];
+  ver  [label="verify.py\nсверка сумм", fillcolor="#f0e8f8"];
+  {rank=same; rr; gkh; cian}
+  {rank=same; dl; raw}
+  {rank=same; etl; pq; res}
+  {rank=same; mart; rep; ver}
+  rr->dl; gkh->dl; cian->dl; dl->raw; raw->etl; etl->pq; pq->res;
+  etl->mart; res->mart; mart->rep; mart->ver;
+}

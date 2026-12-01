@@ -1,5 +1,7 @@
 # Анализ цен сделок с жильём в России (фокус: Санкт-Петербург и Ленинградская область)
 
+![verify](https://github.com/solkirill643-ship-it/russian-housing-prices/actions/workflows/verify.yml/badge.svg)
+
 Жилинко Злата, Бусламов Анис, Соловьев Кирилл · группа 60202 · 2026/2027 учебный год
 
 Воспроизводимый конвейер на Apache Spark: загрузка трёх открытых выгрузок (2,19 ГБ), аудит качества, очистка, соединение источников, пять аналитических задач, графики и проверка согласованности результатов.
@@ -16,7 +18,7 @@
 | `tests/` | регрессионные тесты разбора городов и окон Циан |
 | `data/` | `raw/` и `processed/`, в git не хранятся |
 | `results/` | JSON-витрины, `results/view/` — графики и HTML-страница |
-| `docs/` | [статья](docs/article.md), [архитектура](docs/architecture.md), [словарь данных](docs/data-dictionary.md), [задачи](docs/tasks.md), схемы и исходники диаграмм |
+| `docs/` | [статья](docs/article.md), [архитектура](docs/architecture.md), [словарь данных](docs/data-dictionary.md), [задачи](docs/tasks.md), [презентация](docs/presentation.pptx), схемы и исходники диаграмм |
 
 ## Архитектура
 
