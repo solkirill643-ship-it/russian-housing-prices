@@ -8,14 +8,15 @@
 | `gisgkh_20260917.csv` | `;` | да | 584 316 632 |
 | `cian_2024_2025.csv` | `,` | нет | 278 191 340 |
 
-### Сделки (используемые поля)
-`region_code`, `period_start_date`, `doc_type` (ДКП, ДДУ), `number` (договоров в строке), `realestate_type_code` («Помещения»), `purpose_code` («Жилое»), `currency` («рубль»), `district`, `city`, `quarter_cad_number`, `area`, `deal_price`.
+### Сделки: 17 столбцов, используются 12
+Все столбцы: `number`, `okato`, `region_code`, `district`, `city`, `quarter_cad_number`, `street`, `realestate_type_code`, `wall_material_code`, `year_build`, `floor`, `purpose_code`, `area`, `period_start_date`, `deal_price`, `currency`, `doc_type`.
+Используются: `region_code`, `period_start_date`, `doc_type` (ДКП, ДДУ), `number` (договоров в строке), `realestate_type_code` («Помещения»), `purpose_code` («Жилое»), `currency` («рубль»), `district`, `city`, `quarter_cad_number`, `area`, `deal_price`.
 
-### Жилфонд (используемые поля)
-`gisgkh_guid`, `region_name`, `house_type` («Многоквартирный»), `condition` (Исправный, Ветхий, Аварийный), `cadastral_number`, `building_year`, `deterioration`.
+### Жилфонд: не менее 20 столбцов, используются 7
+Начало заголовка: `full_address`, `region_name`, `region_oktmo`, `region_okato`, `municipality_oktmo`, `municipality_okato`, `postal_code`, `latitude`, `longitude`, `qc_geo`, `timezone`, `flats`, `fias_id`, `cadastral_number`, `gisgkh_guid`, `house_type`, `life_cycle_stage`, `comissioning_year`, `building_year`, `plan_series`, … Используются: `gisgkh_guid`, `region_name`, `house_type` («Многоквартирный»), `condition`, `cadastral_number`, `building_year`, `deterioration`.
 
-### Циан (используемые поля)
-`city_name` (английское название), `category` (`flat sale`, `flat rent`), `months` (строка со списком месяцев в одинарных кавычках), `prices_50_meter` (медиана цены в геокластере).
+### Циан: 59 столбцов, используются 4
+Начало заголовка: `cluster_id`, `city_name`, `category`, `boundary`, `months`, `nearest_metro_distance`, `city_center_distance`, `bus_stops`, `property_listings_total`, `prices_25`, `prices_50`, `prices_75`, … Используются: `city_name` (английское название), `category` (`flat sale`, `flat rent`), `months` (строка со списком месяцев в одинарных кавычках), `prices_50_meter` (медиана цены за метр в геокластере).
 
 ## Промежуточный слой: `data/processed/dkp.parquet`
 Колонки: `region`, `quarter`, `contract`, `district`, `city`, `cad_quarter`, `area`, `price_per_m2`. 24 файла, разбиение по `region`, `quarter`, `cad_quarter`.
