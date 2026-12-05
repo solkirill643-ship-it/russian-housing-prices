@@ -5,11 +5,20 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 data="${1:-$root/data/raw}"
 mkdir -p "$data"
 
+# Проверка SHA-256: sha256sum есть в Linux и Docker, shasum — в macOS
+check_sha() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$1" "$2" | sha256sum -c -
+  else
+    printf '%s  %s\n' "$1" "$2" | shasum -a 256 -c -
+  fi
+}
+
 fetch() {
   local name="$1" url="$2" bytes="$3" sha="${4:-}"
   local path="$data/$name" temp="$data/$name.part"
   if [[ -f "$path" && "$(wc -c < "$path" | tr -d ' ')" == "$bytes" ]]; then
-    if [[ -z "$sha" ]] || printf '%s  %s\n' "$sha" "$path" | shasum -a 256 -c -; then
+    if [[ -z "$sha" ]] || check_sha "$sha" "$path"; then
       printf 'Found %s\n' "$name"
       return
     fi
@@ -20,7 +29,7 @@ fetch() {
     return 1
   fi
   if [[ -n "$sha" ]]; then
-    printf '%s  %s\n' "$sha" "$temp" | shasum -a 256 -c -
+    check_sha "$sha" "$temp"
   fi
   mv "$temp" "$path"
 }
