@@ -68,6 +68,8 @@ docker build -t russian-housing-prices .
 docker run --rm -v "$(pwd)/data:/app/data" -v "$(pwd)/results:/app/results" russian-housing-prices
 ```
 
+Полный прогон в контейнере проверен: все аналитические витрины и графики совпали с запуском вне контейнера, различаются только файлы времени.
+
 Каталоги `data/` и `results/` монтируются с хоста, поэтому скачанные данные и витрины сохраняются между запусками. Для проверки готовых витрин без загрузки данных: `docker run --rm russian-housing-prices python src/reporting/verify.py`.
 
 ## Ограничения
