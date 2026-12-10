@@ -30,10 +30,17 @@ class SourceParsingRegressionTests(unittest.TestCase):
         rollover = str([f"2024-{month:02}" for month in range(7, 13)]
                        + [f"2025-{month:02}" for month in range(1, 7)])
         duplicate = str([f"2025-{month:02}" for month in range(1, 12)] + ["2025-11"])
+        extra_duplicate = str([f"2025-{month:02}" for month in range(1, 13)] + ["2025-11"])
+        malformed_month = valid.replace("2025-06", "2025-06-15")
         windows = [("annual", valid), ("rollover", rollover), ("duplicate", duplicate),
+                   ("extra_duplicate", extra_duplicate), ("malformed_month", malformed_month),
                    ("empty", "[]"), ("missing", None), ("malformed", "not JSON")]
         source = [(key, "flat sale", months, 150_000.0) for key, months in windows]
-        source += [("rent", "flat rent", valid, 1_000.0), ("zero", "flat sale", valid, 0.0)]
+        source.extend([
+            ("rent", "flat rent", valid, 150_000.0),
+            ("zero", "flat sale", valid, 0.0),
+            ("expensive", "flat sale", valid, 2_000_001.0),
+        ])
         frame = self.spark.createDataFrame(source, ["id", "category", "months", "cluster_median"])
         actual = annual_cian(frame).select("id", "year").collect()
         self.assertEqual([(row.id, row.year) for row in actual], [("annual", 2025)])

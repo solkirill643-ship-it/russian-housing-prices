@@ -56,12 +56,15 @@ def main():
         if row["quarter"] == geography["period"]
         and (row["region"], row["quarter"]) not in regional
     )
+    benchmark_digests = set()
     for workers in (1, 2):
         path = args.results / f"14_benchmark_{workers}_worker.json"
         if path.exists():
             benchmark = json.loads(path.read_text(encoding="utf-8"))
             assert benchmark["observations"] == 1_952_424
             assert benchmark["fresh_aggregation_each_trial"]
+            benchmark_digests.add(benchmark["aggregation_sha256"])
+    assert len(benchmark_digests) <= 1, "Spark benchmark results differ between worker counts"
     print("Input totals, geography, filters, source comparisons and available benchmarks are consistent.")
 
 

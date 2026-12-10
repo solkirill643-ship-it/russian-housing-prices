@@ -59,6 +59,25 @@ RUN_BENCHMARK=1 bash scripts/run.sh      # + замер 1 и 2 воркеров
 
 Результаты: `results/view/index.html`. Только проверка готовых витрин: `python src/reporting/verify.py`. Тесты: `SPARK_LOCAL_IP=127.0.0.1 python tests/test_analysis.py`. Пересборка диаграмм: `bash docs/diagrams/build.sh` (нужен Graphviz).
 
+## Тесты и покрытие
+
+Для тестов нужны Java 17 и Python 3.12. Тесты используют небольшие CSV с заранее известными результатами и готовые JSON из репозитория. Скачивать исходные 2,19 ГБ не нужно.
+
+```bash
+python -m pip install -r requirements-dev.txt
+export SPARK_LOCAL_IP=127.0.0.1
+export PYSPARK_PYTHON="$(command -v python)"
+python -m coverage run -m unittest discover -s tests -v
+python -m coverage report --fail-under=90
+python -m coverage html
+python src/reporting/verify.py
+```
+
+- Тесты проверяют нормализацию городов, границы годового окна Циан, отбрасывание неверных строк, медианы, соединение по кадастровому кварталу, расчёт динамики и связи с жилфондом, а также построение HTML и графиков.
+- `verify.py` отдельно сверяет согласованность готовых витрин. Один из тестов проверяет, что скрипт обнаруживает расхождение между витринами.
+- GitHub Actions запускает обе проверки при push и pull request. В задании `tests` доступен артефакт `python-coverage` с построчным HTML и XML. Минимальное суммарное покрытие в CI составляет 90%.
+- Покрытие относится к строкам и ветвям Python в `src/`. Spark внутри JVM, Bash и Docker находятся за пределами этого измерения.
+
 ## Запуск в Docker
 
 Если не хочется ставить Java и Python вручную:

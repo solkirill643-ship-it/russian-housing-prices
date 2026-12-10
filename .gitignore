@@ -14,3 +14,9 @@ derby.log
 
 # логи запусков
 *.log
+
+# отчёты покрытия
+.coverage
+.coverage.*
+coverage-report/
+coverage.xml

@@ -56,8 +56,11 @@ def association_chart(rows, target):
         index = 1 if r["region"] == 78 else 0
         y = positions[r["characteristic"]][index]
         x = r["within_district_rank_correlation"]
-        lo, hi = r["district_bootstrap_95"]
-        ax.errorbar(x, y, xerr=[[x - lo], [hi - x]], fmt="o", capsize=4, color=COLOR[r["region"]],
+        if x is None:
+            continue
+        interval = r["district_bootstrap_95"]
+        errors = [[x - interval[0]], [interval[1] - x]] if interval is not None else None
+        ax.errorbar(x, y, xerr=errors, fmt="o", capsize=4, color=COLOR[r["region"]],
                     label=LABEL[r["region"]] if r["characteristic"] == "median_building_year" else None)
     ax.axvline(0, color="#8594a0", linewidth=1)
     ax.set_yticks([1.275, 3.275], ["Сообщённый износ", "Год постройки"])
@@ -66,7 +69,8 @@ def association_chart(rows, target):
     ax.set_xlabel("Ранговая корреляция внутри кадастровых районов и 95% интервал")
     ax.grid(axis="x", color="#e2e8ec")
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="upper left", ncols=2)
+    if ax.get_legend_handles_labels()[1]:
+        ax.legend(frameon=False, loc="upper left", ncols=2)
     save(fig, target)
 
 
@@ -115,6 +119,9 @@ def sources_chart(rows, target):
 
 
 def write_view(target, quarterly, panel, cian, geography, sources, sensitivity, flags):
+    def percentage(value):
+        return amount(value, 1) + "%" if value is not None else "нет данных"
+
     def table(head, rows):
         wrap = lambda values, tag: "<tr>" + "".join(f"<{tag}>{html.escape(str(v))}</{tag}>" for v in values) + "</tr>"
         return "<table><thead>" + wrap(head, "th") + "</thead><tbody>" + "".join(wrap(r, "td") for r in rows) + "</tbody></table>"
@@ -125,7 +132,7 @@ def write_view(target, quarterly, panel, cian, geography, sources, sensitivity, 
                    ((LABEL[r["region"]], amount(r["median_rub_m2"]), amount(r["observations"])) for r in last))
     trend = table(("Регион", "По всем ДКП", "По сопоставимым группам", "Доля I кв. 2026"),
                   ((LABEL[r["region"]], amount(r["raw_change_pct"], 1) + "%",
-                    amount(r["panel_change_pct"], 1) + "%", amount(r["coverage_recent_pct"], 1) + "%")
+                    percentage(r["panel_change_pct"]), amount(r["coverage_recent_pct"], 1) + "%")
                    for r in comparison))
     offers = table(("Год", "ДКП, ₽/м²", "Геокластеры Циан, ₽/м²"),
                    ((r["year"], amount(r["median_rub_m2"]), amount(r["median_of_cluster_medians"])) for r in cian))
@@ -136,8 +143,7 @@ def write_view(target, quarterly, panel, cian, geography, sources, sensitivity, 
                         ((r["city_ru"], r["year"],
                           amount(r["median_rub_m2"]) if r["observations"] else "нет данных",
                           amount(r["median_of_cluster_medians"]),
-                          amount(r["relative_difference_pct"], 1) + "%"
-                          if r["relative_difference_pct"] is not None else "нет данных")
+                          percentage(r["relative_difference_pct"]))
                          for r in sources))
     scenarios = table(("Регион", "Сценарий", "Наблюдения", "Медиана, ₽/м²"),
                       ((LABEL[r["region"]], r["scenario"], amount(r["observations"]),

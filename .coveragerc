@@ -1,0 +1,12 @@
+[run]
+branch = True
+source = src
+relative_files = True
+
+[report]
+show_missing = True
+precision = 1
+include_namespace_packages = True
+
+[html]
+directory = coverage-report

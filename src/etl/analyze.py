@@ -35,14 +35,12 @@ def normalized_city(column):
 def annual_cian(cian):
     months = F.from_json(F.regexp_replace("months", "'", '"'), "array<string>")
     dates = cian.withColumn("month_array", F.array_sort(F.array_distinct(months)))
-    first_month = F.try_element_at("month_array", F.lit(1))
-    last_month = F.try_element_at("month_array", F.lit(-1))
-    year = F.substring(first_month, 1, 4)
+    year = F.substring(F.try_element_at("month_array", F.lit(1)), 1, 4)
+    expected_months = F.array(*(F.concat(year, F.lit(f"-{month:02}")) for month in range(1, 13)))
     return dates.withColumn("year", year.try_cast("int")).where(
         (F.col("category") == "flat sale")
-        & (F.size("month_array") == 12)
-        & (first_month == F.concat(year, F.lit("-01")))
-        & (last_month == F.concat(year, F.lit("-12")))
+        & (F.size(months) == 12)
+        & (F.col("month_array") == expected_months)
         & F.col("year").isin(2024, 2025)
         & F.col("cluster_median").between(5_000, 2_000_000)
     )
